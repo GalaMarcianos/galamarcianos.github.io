@@ -24,6 +24,8 @@ h1{margin:10px 0 0;font-family:Pacifico,cursive;font-weight:400;color:var(--red)
 .tagline b{color:var(--red)}
 .cta{display:inline-flex;align-items:center;gap:12px;margin:18px 0 8px;background:var(--red);color:#fff;text-decoration:none;border:4px solid var(--ink);border-radius:18px;padding:14px 26px;font-weight:700;font-size:clamp(20px,4vw,28px);box-shadow:5px 5px 0 var(--ink);transition:transform .15s}
 .cta:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.cta .wa{width:1.35em;height:1.35em;flex:none}
+.horario{display:inline-block;margin:4px 0 6px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 18px;font-weight:700;font-size:18px;box-shadow:3px 3px 0 var(--ink)}
 .cta small{display:block;font-size:.55em;font-weight:600;letter-spacing:.12em;opacity:.95}
 .card{background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:22px 24px;margin:26px 0}
 h2{margin:0 0 14px;font-size:26px}
@@ -51,8 +53,14 @@ footer{text-align:center;padding:10px 0 40px;font-weight:600}
 .tag~.estado{margin-left:6px}
 .estado.pocos{background:#FFB347}
 .estado.agotado{background:#E9E9EE;color:#555}
-li.agotado .nombre{color:#8a8a95;text-decoration:line-through}
+li.agotado .nombre{color:#8a8a95}
 li.agotado::before{opacity:.35}
+.tc{text-align:center;margin:26px 0 20px}
+.tc h2{position:relative;display:inline-block;font-family:Pacifico,cursive;font-weight:400;color:var(--red);font-size:56px;line-height:1.1;margin:0;padding:0 10px;-webkit-text-stroke:1px var(--ink)}
+.tc h2::before{content:attr(data-t);position:absolute;inset:0;padding:0 10px;z-index:-1;color:#fff;-webkit-text-stroke:9px #fff;text-shadow:3px 3px 0 var(--ink)}
+.tc .hora{display:flex;width:fit-content;align-items:center;gap:7px;margin:6px auto 0;background:rgba(255,255,255,.55);border-radius:999px;padding:3px 14px;color:#1F4E7A;font-weight:600;font-size:14px}
+.tc .hora[hidden]{display:none}
+.tc .hora::before{content:"";width:8px;height:8px;border-radius:50%;background:#2FBF71;box-shadow:0 0 0 3px rgba(47,191,113,.25)}
 </style>
 </head>
 <body>
@@ -62,21 +70,12 @@ li.agotado::before{opacity:.35}
   <h1>Gala</h1>
   <div class="badge">MARCIANOS</div><br>
   <div class="tagline">¡Refréscate hoy <b>con marcianos!</b></div><br>
-  <a class="cta" href="https://wa.me/51993480442" target="_blank" rel="noopener">💬 <span><small>PIDE POR WHATSAPP</small>993 480 442</span></a>
+  <a class="cta" href="https://wa.me/51993480442" target="_blank" rel="noopener"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41"/></svg><span><small>PIDE POR WHATSAPP</small>993 480 442</span></a><br>
+  <div class="horario">🕘 Todos los días, de 9 a. m. a 10 p. m.</div>
 </header>
 
-<section class="card">
-  <h2>Cómo pedir</h2>
-  <div class="info">
-    <div><h3>🕘 Horario</h3><p>Todos los días, de 9 a. m. a 10 p. m.</p></div>
-    <div><h3>🛵 Delivery a domicilio</h3><p>San José, San Joaquín, Santa Cecilia y otras urbanizaciones aledañas.</p></div>
-    <div><h3>💳 Pago</h3><p>Yape o Plin al 993 480 442, o en efectivo.</p></div>
-    <div><h3>📲 Pedido</h3><p>Escríbenos por WhatsApp: te pasamos los sabores que hay hoy y coordinamos el delivery.</p></div>
-  </div>
-</section>
-
 <section id="carta">
-  <div class="card" style="text-align:center;padding:14px"><h2 style="margin:0">Nuestra carta · 38 sabores</h2><p class="note" style="margin-top:4px">Los sabores disponibles cambian cada día. Pregúntanos por WhatsApp cuáles hay hoy.</p><p class="note" id="stock-hora" hidden></p></div>
+  <div class="tc"><h2 data-t="Carta">Carta</h2><p class="hora" id="stock-hora" hidden></p></div>
   <div class="menu">
     <div class="card full"><span class="price">S/ 3.00</span><span class="pill" style="background:var(--purple)">Gourmet</span>
       <ul class="flavors g"><li>Casino Menta</li><li>Cheesecake de fresa</li><li>Cheesecake de maracuyá</li><li>Chicle Bobbaloo</li><li>ChocoCoco</li><li>ChocoFresa</li><li>ChocoLúcuma</li><li>ChocoMenta</li><li>Oreo</li><li>Pie de limón</li><li>Mocaccino<span class="tag">S/ 3.50</span></li><li>Nutella<span class="tag">S/ 3.50</span></li><li>Sublime<span class="tag">S/ 3.50</span></li></ul>
@@ -92,11 +91,16 @@ li.agotado::before{opacity:.35}
   </div>
 </section>
 
+<section class="card">
+  <div class="info">
+    <div><h3>🛵 Delivery a domicilio</h3><p>San José, San Joaquín, Santa Cecilia y otras urbanizaciones aledañas.</p></div>
+    <div><h3>💳 Pago</h3><p>Yape o Plin al 993 480 442, o en efectivo.</p></div>
+  </div>
+</section>
+
 <section id="privacidad" class="card privacy">
   <h2>Política de privacidad</h2>
   <p>Cuando nos escribes por WhatsApp, recibimos tu número y tus mensajes. Los usamos solo para responder tus consultas (por ejemplo, qué sabores hay) y atender tus pedidos.</p>
-  <p>Para entender tu mensaje y contestarte más rápido, usamos servicios de inteligencia artificial: Claude, de Anthropic, que procesa el texto del mensaje, y OpenAI, que pasa a texto las notas de voz.</p>
-  <p>Los mensajes de WhatsApp pasan por YCloud, nuestro proveedor autorizado por Meta para conectar WhatsApp con nuestro sistema.</p>
   <p>No vendemos ni compartimos tus datos con terceros para publicidad.</p>
   <p>Puedes pedir que borremos tus datos o hacer cualquier consulta escribiendo a <a href="mailto:luzmarcianos.gala@gmail.com">luzmarcianos.gala@gmail.com</a> o por este mismo WhatsApp.</p>
   <p>Tratamos tus datos según la Ley N.º 29733, de Protección de Datos Personales del Perú.</p>
@@ -109,7 +113,7 @@ li.agotado::before{opacity:.35}
 </div>
 <script>
 // Carta en vivo (7 dic 2026): al cargar, arma la carta con los sabores activos de la Caja de Marcianos
-// (nombre, categoría, precio, alcohol) y marca cada uno: «Agotado» (stock 0) o «¡Quedan pocos!» (1 a 3).
+// (nombre, categoría, precio, alcohol) y marca cada uno: «Agotado» (stock 0, en gris y sin precio aparte) o «¡Quedan pocos!» (1 a 3).
 // Un sabor nuevo, un precio nuevo o uno desactivado en «Sabores» de la Caja se ve aquí solo.
 // Si la consulta falla, queda la carta escrita abajo, sin marcas.
 (function(){
@@ -126,7 +130,7 @@ li.agotado::before{opacity:.35}
     items.slice().sort(function(a,b){return a.precio-b.precio||coll.compare(a.nombre,b.nombre);}).forEach(function(r){
       var li=document.createElement('li');
       var n=document.createElement('span');n.className='nombre';n.textContent=r.nombre;li.appendChild(n);
-      if(r.precio!==base){var t=document.createElement('span');t.className='tag';t.textContent=soles(r.precio);li.appendChild(t);}
+      if(r.precio!==base&&r.estado!=='agotado'){var t=document.createElement('span');t.className='tag';t.textContent=soles(r.precio);li.appendChild(t);}
       if(r.estado==='agotado'||r.estado==='pocos'){
         var b=document.createElement('span');b.className='estado '+r.estado;b.textContent=r.estado==='agotado'?'Agotado':'¡Quedan pocos!';li.appendChild(b);
         if(r.estado==='agotado')li.classList.add('agotado');
@@ -155,9 +159,8 @@ li.agotado::before{opacity:.35}
         else{ulA.hidden=true;if(sub)sub.hidden=true;}
       }
     });
-    var t=document.querySelector('#carta h2');if(t)t.textContent='Nuestra carta · '+lista.length+' sabores';
     var h=new Date(d.actualizado||Date.now()).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'});
-    var p=document.getElementById('stock-hora');p.textContent='Disponibilidad actualizada a las '+h;p.hidden=false;
+    var p=document.getElementById('stock-hora');p.textContent='Actualizada a las '+h;p.hidden=false;
   }).catch(function(){});
 })();
 </script>
