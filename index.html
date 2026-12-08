@@ -46,6 +46,13 @@ ul.flavors li::before{content:"";flex:none;width:26px;height:10px;border:2px sol
 .privacy p{margin:0 0 10px}
 footer{text-align:center;padding:10px 0 40px;font-weight:600}
 @media (max-width:720px){.menu{grid-template-columns:1fr} ul.flavors{columns:1}}
+/* Disponibilidad en vivo (7 dic 2026): la pone el script del final */
+.estado{margin-left:auto;flex:none;border:2px solid var(--ink);border-radius:8px;padding:0 7px;font-size:14px;font-weight:700;white-space:nowrap}
+.tag~.estado{margin-left:6px}
+.estado.pocos{background:#FFB347}
+.estado.agotado{background:#E9E9EE;color:#555}
+li.agotado .nombre{color:#8a8a95;text-decoration:line-through}
+li.agotado::before{opacity:.35}
 </style>
 </head>
 <body>
@@ -69,7 +76,7 @@ footer{text-align:center;padding:10px 0 40px;font-weight:600}
 </section>
 
 <section id="carta">
-  <div class="card" style="text-align:center;padding:14px"><h2 style="margin:0">Nuestra carta · 38 sabores</h2><p class="note" style="margin-top:4px">Los sabores disponibles cambian cada día. Pregúntanos por WhatsApp cuáles hay hoy.</p></div>
+  <div class="card" style="text-align:center;padding:14px"><h2 style="margin:0">Nuestra carta · 38 sabores</h2><p class="note" style="margin-top:4px">Los sabores disponibles cambian cada día. Pregúntanos por WhatsApp cuáles hay hoy.</p><p class="note" id="stock-hora" hidden></p></div>
   <div class="menu">
     <div class="card full"><span class="price">S/ 3.00</span><span class="pill" style="background:var(--purple)">Gourmet</span>
       <ul class="flavors g"><li>Casino Menta</li><li>Cheesecake de fresa</li><li>Cheesecake de maracuyá</li><li>Chicle Bobbaloo</li><li>ChocoCoco</li><li>ChocoFresa</li><li>ChocoLúcuma</li><li>ChocoMenta</li><li>Oreo</li><li>Pie de limón</li><li>Mocaccino<span class="tag">S/ 3.50</span></li><li>Nutella<span class="tag">S/ 3.50</span></li><li>Sublime<span class="tag">S/ 3.50</span></li></ul>
@@ -100,5 +107,25 @@ footer{text-align:center;padding:10px 0 40px;font-weight:600}
   Gala Marcianos · Lima, Perú · <a href="https://wa.me/51993480442" target="_blank" rel="noopener">WhatsApp 993 480 442</a> · <a href="mailto:luzmarcianos.gala@gmail.com">luzmarcianos.gala@gmail.com</a>
 </footer>
 </div>
+<script>
+// Disponibilidad en vivo (7 dic 2026): al cargar, lee el stock de la Caja de Marcianos
+// y marca cada sabor: «Agotado» (0) o «¡Quedan pocos!» (1 a 3). Si no responde, la carta queda como siempre.
+(function(){
+  var URL_STOCK='https://uokbexgqavgrcerpdchi.supabase.co/functions/v1/dr-galamarcianos-disponibilidad';
+  var norm=function(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'').toLowerCase();};
+  fetch(URL_STOCK,{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json();}).then(function(d){
+    var est={};Object.keys(d.sabores||{}).forEach(function(k){est[norm(k)]=d.sabores[k];});
+    document.querySelectorAll('ul.flavors li').forEach(function(li){
+      var nodo=li.firstChild;if(!nodo||nodo.nodeType!==3)return;
+      var e=est[norm(nodo.textContent)];if(e!=='agotado'&&e!=='pocos')return;
+      var n=document.createElement('span');n.className='nombre';n.textContent=nodo.textContent;li.replaceChild(n,nodo);
+      var b=document.createElement('span');b.className='estado '+e;b.textContent=e==='agotado'?'Agotado':'¡Quedan pocos!';
+      li.appendChild(b);if(e==='agotado')li.classList.add('agotado');
+    });
+    var h=new Date(d.actualizado||Date.now()).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'});
+    var p=document.getElementById('stock-hora');p.textContent='Disponibilidad actualizada a las '+h;p.hidden=false;
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
