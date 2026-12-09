@@ -94,7 +94,9 @@ body.vende ul.flavors li.elegido .nombre{text-decoration:underline;text-decorati
 .barra .fila{display:flex;align-items:center;gap:10px}
 .barra .cuenta{display:flex;align-items:center;gap:8px}
 .barra .marc{width:58px;height:40px;flex:none}
-.barra .tot{color:var(--yellow);font-size:24px;margin-left:4px}
+.barra .n{font-size:28px}
+.barra .tot{color:var(--yellow);font-size:30px;margin-left:4px}
+.barra .limpiar{background:transparent;border-color:#888;color:#ddd;font-size:16px;padding:6px 12px}
 .barra .paga{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;font-size:16px}
 .barra .paga .lbl{color:#bbb;font-weight:600}
 .barra .paga button{font:inherit;font-size:16px;background:transparent;color:#fff;border:2px solid #666;border-radius:10px;padding:2px 10px;cursor:pointer}
@@ -261,7 +263,7 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
   var hola=document.createElement('span');hola.className='hola';hola.hidden=true;$('.tc').appendChild(hola);
   var barra=document.createElement('div');barra.className='barra';barra.hidden=true;
   var MARC='<svg class="marc" viewBox="0 0 44 30" aria-hidden="true">'+['#f7a8c4','#FFE14D','#8FE3B5','#C9B6F2'].map(function(c,i){var x=2+i*10;return '<path d="M'+(x+3)+' 2h2l-1 3z" fill="#fff"/><rect x="'+x+'" y="5" width="8" height="23" rx="3" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>';}).join('')+'</svg>';
-  barra.innerHTML='<div class="fila"><span class="cuenta"></span><button class="efe" type="button">💵 Grabar efectivo</button><button class="yape" type="button">📱 Grabar Yape</button></div><div class="paga"><span class="lbl">Paga con</span><span class="billetes"></span><span class="vuelto"></span></div>';
+  barra.innerHTML='<div class="fila"><span class="cuenta"></span><button class="limpiar" type="button">✕ Limpiar</button><button class="efe" type="button">💵 Grabar efectivo</button><button class="yape" type="button">📱 Grabar Yape</button></div><div class="paga"><span class="lbl">Paga con</span><span class="billetes"></span><span class="vuelto"></span></div>';
   document.body.appendChild(barra);
   var aviso=document.createElement('div');aviso.className='aviso';aviso.hidden=true;document.body.appendChild(aviso);
   var tAviso=0;
@@ -344,6 +346,7 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
     }).catch(function(e){avisar('No se grabó: '+(e.message||e),null,6000);})
       .then(function(){grabando=false;barra.querySelectorAll('button').forEach(function(b){b.disabled=false;});});
   };
+  barra.querySelector('.limpiar').onclick=function(){sel={};pagaCon=0;pintar();};
   barra.querySelector('.efe').onclick=function(){grabar('efectivo');};
   barra.querySelector('.yape').onclick=function(){grabar('yape');};
 
