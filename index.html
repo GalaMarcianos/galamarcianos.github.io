@@ -55,6 +55,7 @@ footer{text-align:center;padding:10px 0 40px;font-weight:600}
 .tag~.estado{margin-left:6px}
 .estado.pocos{background:#FFB347}
 .estado.agotado{background:#E9E9EE;color:#555}
+.estado.congelando{background:#DDF1FF;color:#1F4E7A}
 li.agotado .nombre{color:#8a8a95}
 li.agotado::before{opacity:.35}
 .tc{text-align:center;margin:26px 0 20px}
@@ -115,7 +116,8 @@ li.agotado::before{opacity:.35}
 </div>
 <script>
 // Carta en vivo (7 dic 2026): al cargar, arma la carta con los sabores activos de la Caja de Marcianos
-// (nombre, categoría, precio, alcohol) y marca cada uno: «Agotado» (stock 0, en gris y sin precio aparte) o «¡Quedan pocos!» (1 a 3).
+// (nombre, categoría, precio, alcohol) y marca cada uno: «Agotado» (stock 0, en gris y sin precio aparte), «❄️ Listo 11:30 a. m.»
+// (stock 0 con una tanda congelándose) o «¡Quedan pocos!» (1 a 3).
 // Un sabor nuevo, un precio nuevo o uno desactivado en «Sabores» de la Caja se ve aquí solo.
 // Si la consulta falla, queda la carta escrita abajo, sin marcas. Se vuelve a leer al volver a la pestaña.
 (function(){
@@ -127,14 +129,22 @@ li.agotado::before{opacity:.35}
     var f={};items.forEach(function(r){f[r.precio]=(f[r.precio]||0)+1;});
     return Number(Object.keys(f).sort(function(a,b){return f[b]-f[a]||a-b;})[0]);
   };
+  // Un sabor que se está congelando dice a qué hora estará listo, redondeado a los 15 minutos siguientes.
+  var lima=function(t){return new Date(t).toLocaleDateString('es-PE',{timeZone:'America/Lima'});};
+  var horaLista=function(iso){
+    var t=Math.ceil(new Date(iso).getTime()/900000)*900000;
+    var h=new Date(t).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'});
+    return (lima(t)===lima(Date.now())?'':'mañana ')+h;
+  };
   var llenar=function(ul,items,base){
     ul.textContent='';
     items.slice().sort(function(a,b){return a.precio-b.precio||coll.compare(a.nombre,b.nombre);}).forEach(function(r){
       var li=document.createElement('li');
       var n=document.createElement('span');n.className='nombre';n.textContent=r.nombre;li.appendChild(n);
       if(r.precio!==base&&r.estado!=='agotado'){var t=document.createElement('span');t.className='tag';t.textContent=soles(r.precio);li.appendChild(t);}
-      if(r.estado==='agotado'||r.estado==='pocos'){
-        var b=document.createElement('span');b.className='estado '+r.estado;b.textContent=r.estado==='agotado'?'Agotado':'¡Quedan pocos!';li.appendChild(b);
+      if(r.estado==='agotado'||r.estado==='pocos'||r.estado==='congelando'){
+        var b=document.createElement('span');b.className='estado '+r.estado;
+        b.textContent=r.estado==='agotado'?'Agotado':r.estado==='pocos'?'¡Quedan pocos!':'❄️ Listo '+horaLista(r.listo);li.appendChild(b);
         if(r.estado==='agotado')li.classList.add('agotado');
       }
       ul.appendChild(li);
