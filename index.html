@@ -82,6 +82,38 @@ ul.flavors li::before{width:30px;height:12px}
 .menu .card{padding:18px 22px}
 ul.flavors{margin-top:10px}
 .sub{margin-top:8px}
+/* Modo venta en casa (solo familia). No cambia nada de la carta pública. */
+.tc{position:relative}
+.tc .hola{position:absolute;left:0;top:22px;font-size:15px;font-weight:500;color:#3f5f73;opacity:.85;text-align:left}
+.tc .hola a{color:inherit;text-decoration:underline;cursor:pointer}
+body.vende ul.flavors li{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body.vende ul.flavors li.agotado{cursor:default}
+ul.flavors li .mas{flex:none;background:var(--ink);color:#fff;border-radius:999px;padding:0 9px;font-size:15px;font-weight:700;line-height:1.5}
+body.vende ul.flavors li.elegido .nombre{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:var(--red)}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:#fff;padding:8px 14px calc(8px + env(safe-area-inset-bottom));font-weight:700;font-size:20px;box-shadow:0 -4px 0 rgba(0,0,0,.15)}
+.barra .fila{display:flex;align-items:center;gap:10px}
+.barra .cuenta{display:flex;align-items:center;gap:8px}
+.barra .marc{width:58px;height:40px;flex:none}
+.barra .tot{color:var(--yellow);font-size:24px;margin-left:4px}
+.barra .paga{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;font-size:16px}
+.barra .paga .lbl{color:#bbb;font-weight:600}
+.barra .paga button{font:inherit;font-size:16px;background:transparent;color:#fff;border:2px solid #666;border-radius:10px;padding:2px 10px;cursor:pointer}
+.barra .paga button.si{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.barra .vuelto{margin-left:auto;font-size:18px}
+.barra .vuelto b{color:var(--yellow);font-size:22px}
+.barra[hidden]{display:none}
+.barra .cuenta{flex:1;white-space:nowrap}
+.barra button{font:inherit;font-size:18px;border:3px solid #fff;border-radius:14px;padding:8px 14px;color:#fff;cursor:pointer}
+.barra .efe{background:#1F9D55}
+.barra .yape{background:#742284}
+.barra button:disabled{opacity:.5;cursor:wait}
+body.vende.con-barra{padding-bottom:120px}
+.aviso{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:30;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:8px 16px;font-weight:700;font-size:18px;display:flex;gap:14px;align-items:center;max-width:92vw}
+.aviso[hidden]{display:none}
+.aviso button{font:inherit;font-size:16px;background:var(--yellow);border:2px solid var(--ink);border-radius:10px;padding:2px 10px;cursor:pointer}
+footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;color:#3f5f73;text-decoration:none;cursor:pointer}
+.tc .hola[hidden],footer .familia[hidden]{display:none}
+@media (max-width:560px){.aviso{bottom:275px}body.vende.con-barra{padding-bottom:200px}.tc .hola{position:static;transform:none;display:block;text-align:center;margin-bottom:2px}.barra .fila{flex-wrap:wrap}.barra .cuenta{flex-basis:100%}.barra .fila button{flex:1}}
 </style>
 </head>
 <body>
@@ -194,9 +226,11 @@ ul.flavors{margin-top:10px}
     });
     var h=new Date(d.actualizado||Date.now()).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'});
     var p=document.getElementById('stock-hora');p.textContent='Actualizada a las '+h;p.hidden=false;
+    if(window.galaVentaRepintar)window.galaVentaRepintar();
   }).catch(function(){}).then(function(){cargando=false;});
   };
   cargar();
+  window.galaCartaCargar=cargar;
   // Al volver a la pestaña (por ejemplo, desde WhatsApp), la carta se vuelve a leer si pasaron 20 s o más.
   var alVolver=function(){if(document.visibilityState==='visible'&&Date.now()-ultima>20000)cargar();};
   document.addEventListener('visibilitychange',alVolver);
@@ -204,6 +238,129 @@ ul.flavors{margin-top:10px}
   window.addEventListener('pageshow',function(e){if(e.persisted)alVolver();});
   // Con la pantalla prendida y la web a la vista (por ejemplo, una tablet en el mostrador), se vuelve a leer cada minuto.
   setInterval(function(){if(document.visibilityState==='visible')cargar();},60000);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+// Modo venta en casa (v2, 9 dic 2026). La familia entra con Google («🔒 Acceso familia», al pie).
+// Si el correo está en la Caja de Marcianos (v1.users), la carta sirve para vender: clic en el nombre suma 1,
+// clic en la pastilla de color resta 1, y la barra negra graba la venta en efectivo o Yape (api.v1_sync, op «sale»).
+// Cualquier otra cuenta ve la página normal. No se muestran cantidades de stock.
+(function(){
+  var SB_URL='https://uokbexgqavgrcerpdchi.supabase.co';
+  var SB_KEY='sb_publishable_u9g94C92MjXVnfREfp7I4A_B70Jcd5Y';
+  if(!window.supabase)return;
+  var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});
+  var api=function(fn,args){return sb.schema('api').rpc(fn,args||{}).then(function(r){if(r.error)throw r.error;return r.data;});};
+  var yo=null,stock={},sel={},grabando=false,pagaCon=0;
+  var soles=function(n){return 'S/ '+Number(n).toFixed(2);};
+  var rnd=function(n){var a='abcdefghijklmnopqrstuvwxyz0123456789',s='',b=new Uint8Array(n);crypto.getRandomValues(b);for(var i=0;i<n;i++)s+=a[b[i]%36];return s;};
+  var $=function(q){return document.querySelector(q);};
+
+  // Piezas de la pantalla
+  var hola=document.createElement('span');hola.className='hola';hola.hidden=true;$('.tc').appendChild(hola);
+  var barra=document.createElement('div');barra.className='barra';barra.hidden=true;
+  var MARC='<svg class="marc" viewBox="0 0 44 30" aria-hidden="true">'+['#f7a8c4','#FFE14D','#8FE3B5','#C9B6F2'].map(function(c,i){var x=2+i*10;return '<path d="M'+(x+3)+' 2h2l-1 3z" fill="#fff"/><rect x="'+x+'" y="5" width="8" height="23" rx="3" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>';}).join('')+'</svg>';
+  barra.innerHTML='<div class="fila"><span class="cuenta"></span><button class="efe" type="button">💵 Grabar efectivo</button><button class="yape" type="button">📱 Grabar Yape</button></div><div class="paga"><span class="lbl">Paga con</span><span class="billetes"></span><span class="vuelto"></span></div>';
+  document.body.appendChild(barra);
+  var aviso=document.createElement('div');aviso.className='aviso';aviso.hidden=true;document.body.appendChild(aviso);
+  var tAviso=0;
+  var avisar=function(txt,deshacer,ms){
+    clearTimeout(tAviso);aviso.textContent='';
+    var s=document.createElement('span');s.textContent=txt;aviso.appendChild(s);
+    if(deshacer){var b=document.createElement('button');b.type='button';b.textContent='Deshacer';b.onclick=function(){aviso.hidden=true;deshacer();};aviso.appendChild(b);}
+    aviso.hidden=false;tAviso=setTimeout(function(){aviso.hidden=true;},ms||2500);
+  };
+  var foot=document.createElement('a');foot.className='familia';foot.textContent='🔒 Acceso familia';
+  $('footer').appendChild(foot);
+  foot.onclick=function(){
+    sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+  };
+
+  var nombreDe=function(li){var n=li.querySelector('.nombre');return n?n.textContent:'';};
+  var pintar=function(){
+    var n=0,tot=0;
+    document.querySelectorAll('ul.flavors li').forEach(function(li){
+      var q=sel[nombreDe(li)]||0,m=li.querySelector('.mas');
+      if(q&&!m){m=document.createElement('span');m.className='mas';li.querySelector('.nombre').after(m);}
+      if(m){if(q)m.textContent='+'+q;else m.remove();}
+      li.classList.toggle('elegido',!!q);
+    });
+    Object.keys(sel).forEach(function(k){if(stock[k]){n+=sel[k];tot+=sel[k]*stock[k].p;}});
+    barra.hidden=!n;document.body.classList.toggle('con-barra',!!n);
+    barra.querySelector('.cuenta').innerHTML=MARC+'<span class="n">'+n+'</span><span class="tot">'+soles(tot)+'</span>';
+    // Vuelto: monedas de S/ 5 y billetes de 10, 20 y 50; el de 100 solo en compras de más de S/ 50; el de 200, nunca.
+    var opc=[5,10,20,50,100].filter(function(b){return b>tot&&(b<100||tot>50);});
+    if(pagaCon&&opc.indexOf(pagaCon)<0)pagaCon=0;
+    var bs=barra.querySelector('.billetes');bs.textContent='';
+    [0].concat(opc).forEach(function(b){var x=document.createElement('button');x.type='button';x.textContent=b?'S/ '+b:'Exacto';x.className=b===pagaCon?'si':'';x.onclick=function(){pagaCon=b;pintar();};bs.appendChild(x);});
+    barra.querySelector('.vuelto').innerHTML=pagaCon?'Vuelto <b>'+soles(pagaCon-tot)+'</b>':'';
+  };
+  // Después de cada lectura de la carta: saca lo que ya no se puede vender y vuelve a poner los +N.
+  window.galaVentaRepintar=function(){
+    if(!yo)return;
+    Object.keys(sel).forEach(function(k){var s=stock[k];if(!s||s.q<=0)delete sel[k];else if(sel[k]>s.q)sel[k]=s.q;});
+    pintar();
+  };
+  var leerStock=function(){
+    return api('web_stock_familia').then(function(l){var m={};(l||[]).forEach(function(r){m[r.n]=r;});stock=m;window.galaVentaRepintar();});
+  };
+
+  document.addEventListener('click',function(e){
+    if(!yo)return;
+    var li=e.target.closest&&e.target.closest('ul.flavors li');if(!li)return;
+    var n=nombreDe(li),s=stock[n];
+    var izq=e.clientX-li.getBoundingClientRect().left<34; // la pastilla de color
+    if(izq){if(sel[n]){sel[n]--;if(!sel[n])delete sel[n];pintar();}return;}
+    if(li.classList.contains('agotado')||!s||s.q<=0){avisar(n+': no hay para vender ahora');return;}
+    var q=sel[n]||0;
+    if(q>=s.q){avisar(s.q===1?'Era el último '+n+' 🙌':'Son los '+s.q+' '+n+' que quedaban 🙌');return;}
+    sel[n]=q+1;pintar();
+    if(sel[n]===s.q&&s.q<=3)avisar(s.q===1?'Es el último '+n+' 🙌':'Son los '+s.q+' '+n+' que quedaban 🙌');
+  });
+
+  var sync=function(kind,data){
+    return api('v1_sync',{p_ops:[{op_id:'web'+rnd(20),kind:kind,data:data}]}).then(function(r){
+      var x=r&&r.results&&r.results[0];if(!x||x.status!=='applied')throw new Error((x&&x.error)||'No se pudo grabar');return x;
+    });
+  };
+  var refrescar=function(){leerStock();if(window.galaCartaCargar)window.galaCartaCargar(true);};
+  var grabar=function(metodo){
+    if(grabando)return;
+    var items=Object.keys(sel).filter(function(k){return stock[k]&&sel[k]>0;}).map(function(k){var s=stock[k];return {id:s.id,n:k,p:Number(s.p),q:sel[k],k:Number(s.k)||0};});
+    if(!items.length)return;
+    var total=items.reduce(function(a,i){return a+i.p*i.q;},0),ahora=Date.now();
+    var id='web'+rnd(10);
+    var data={id:id,date:new Date(ahora).toLocaleDateString('en-CA',{timeZone:'America/Lima'}),t:ahora,
+      hora:new Date(ahora).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'}),
+      items:items,total:total,costo:items.reduce(function(a,i){return a+i.k*i.q;},0),metodo:metodo};
+    var vuelto=0;if(metodo==='efectivo'&&pagaCon>total){data.pago=pagaCon;vuelto=pagaCon-total;}
+    grabando=true;barra.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+    sync('sale',data).then(function(){
+      sel={};pagaCon=0;pintar();refrescar();
+      avisar('✓ Venta anotada · '+soles(total)+(vuelto?' · vuelto '+soles(vuelto):'')+' · '+yo.display_name,function(){
+        sync('void_sale',{id:id}).then(function(){avisar('Venta borrada');refrescar();}).catch(function(e){avisar('No se pudo borrar: '+e.message,null,5000);});
+      },10000);
+    }).catch(function(e){avisar('No se grabó: '+(e.message||e),null,6000);})
+      .then(function(){grabando=false;barra.querySelectorAll('button').forEach(function(b){b.disabled=false;});});
+  };
+  barra.querySelector('.efe').onclick=function(){grabar('efectivo');};
+  barra.querySelector('.yape').onclick=function(){grabar('yape');};
+
+  var salir=function(){sb.auth.signOut().then(function(){location.reload();});};
+  var entrar=function(){
+    return api('v1_whoami').then(function(w){
+      if(!w||!w.active){yo=null;sb.auth.signOut();avisar('Esa cuenta no es de la familia',null,4000);return;}
+      yo=w;document.body.classList.add('vende');
+      hola.textContent='Hola, '+w.display_name+' · ';var a=document.createElement('a');a.textContent='Salir';a.onclick=salir;hola.appendChild(a);hola.hidden=false;
+      foot.hidden=true;
+      return leerStock();
+    }).catch(function(e){avisar('No se pudo entrar: '+(e.message||e),null,5000);});
+  };
+  sb.auth.getSession().then(function(r){if(r.data&&r.data.session)entrar();});
+  // Al volver a la pestaña también se relee el stock de la familia.
+  document.addEventListener('visibilitychange',function(){if(yo&&document.visibilityState==='visible')leerStock();});
+  setInterval(function(){if(yo&&document.visibilityState==='visible')leerStock();},60000);
 })();
 </script>
 </body>
