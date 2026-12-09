@@ -34,7 +34,7 @@ h2{margin:0 0 14px;font-size:26px}
 .info div{background:#F3FAFE;border:3px solid var(--ink);border-radius:16px;padding:14px 16px}
 .info h3{margin:0 0 4px;font-size:19px}
 .info p{margin:0}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
 .menu .card{margin:0;position:relative}
 .price{position:absolute;top:-16px;right:18px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:2px 12px;font-weight:700;font-size:22px;transform:rotate(-4deg)}
 .full{grid-column:1/-1}
@@ -48,7 +48,8 @@ ul.flavors li::before{content:"";flex:none;width:26px;height:10px;border:2px sol
 .g li{--c:#E6B8F0} .a li{--c:#FFE07A} .l li{--c:#F8C9A0} .f li{--c:#9BE3C0}
 .privacy p{margin:0 0 10px}
 footer{text-align:center;padding:10px 0 40px;font-weight:600}
-@media (max-width:720px){.menu{grid-template-columns:1fr} ul.flavors{columns:1}}
+@media (max-width:900px){.menu{grid-template-columns:minmax(0,1fr)} ul.flavors.l{columns:2!important}}
+@media (max-width:560px){ul.flavors,ul.flavors.l{columns:1!important}}
 /* Disponibilidad en vivo (7 dic 2026): la pone el script del final */
 .estado{margin-left:auto;flex:none;border:2px solid var(--ink);border-radius:8px;padding:0 7px;font-size:14px;font-weight:700;white-space:nowrap}
 .tag~.estado{margin-left:6px}
@@ -116,7 +117,7 @@ li.agotado::before{opacity:.35}
 // Carta en vivo (7 dic 2026): al cargar, arma la carta con los sabores activos de la Caja de Marcianos
 // (nombre, categoría, precio, alcohol) y marca cada uno: «Agotado» (stock 0, en gris y sin precio aparte) o «¡Quedan pocos!» (1 a 3).
 // Un sabor nuevo, un precio nuevo o uno desactivado en «Sabores» de la Caja se ve aquí solo.
-// Si la consulta falla, queda la carta escrita abajo, sin marcas.
+// Si la consulta falla, queda la carta escrita abajo, sin marcas. Se vuelve a leer al volver a la pestaña.
 (function(){
   var URL_CARTA='https://uokbexgqavgrcerpdchi.supabase.co/functions/v1/dr-galamarcianos-disponibilidad';
   var coll=new Intl.Collator('es');
@@ -139,6 +140,9 @@ li.agotado::before{opacity:.35}
       ul.appendChild(li);
     });
   };
+  var ultima=0,cargando=false;
+  var cargar=function(){
+  if(cargando)return;cargando=true;ultima=Date.now();
   fetch(URL_CARTA,{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json();}).then(function(d){
     var lista=d.lista||[];if(!lista.length)return;
     var ulG=document.querySelector('ul.flavors.g'),ulA=document.querySelector('ul.flavors.a'),
@@ -162,7 +166,14 @@ li.agotado::before{opacity:.35}
     });
     var h=new Date(d.actualizado||Date.now()).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'});
     var p=document.getElementById('stock-hora');p.textContent='Actualizada a las '+h;p.hidden=false;
-  }).catch(function(){});
+  }).catch(function(){}).then(function(){cargando=false;});
+  };
+  cargar();
+  // Al volver a la pestaña (por ejemplo, desde WhatsApp), la carta se vuelve a leer si pasaron 20 s o más.
+  var alVolver=function(){if(document.visibilityState==='visible'&&Date.now()-ultima>20000)cargar();};
+  document.addEventListener('visibilitychange',alVolver);
+  window.addEventListener('focus',alVolver);
+  window.addEventListener('pageshow',function(e){if(e.persisted)alVolver();});
 })();
 </script>
 </body>
