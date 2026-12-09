@@ -145,7 +145,7 @@ li.agotado::before{opacity:.35}
       if(r.estado==='agotado'||r.estado==='pocos'||r.estado==='congelando'){
         var b=document.createElement('span');b.className='estado '+r.estado;
         b.textContent=r.estado==='agotado'?'Agotado':r.estado==='pocos'?'¡Quedan pocos!':'❄️ Listo '+horaLista(r.listo);li.appendChild(b);
-        if(r.estado==='agotado')li.classList.add('agotado');
+        if(r.estado==='agotado'||r.estado==='congelando')li.classList.add('agotado');
       }
       ul.appendChild(li);
     });
