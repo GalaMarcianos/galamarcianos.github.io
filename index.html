@@ -242,7 +242,7 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
-// Modo venta en casa (v2, 9 dic 2026). La familia entra con Google («🔒 Acceso familia», al pie).
+// Modo venta en casa (v2, 9 dic 2026). La familia entra con Google («🔒 Intranet», al pie).
 // Si el correo está en la Caja de Marcianos (v1.users), la carta sirve para vender: clic en el nombre suma 1,
 // clic en la pastilla de color resta 1, y la barra negra graba la venta en efectivo o Yape (api.v1_sync, op «sale»).
 // Cualquier otra cuenta ve la página normal. No se muestran cantidades de stock.
@@ -271,7 +271,7 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
     if(deshacer){var b=document.createElement('button');b.type='button';b.textContent='Deshacer';b.onclick=function(){aviso.hidden=true;deshacer();};aviso.appendChild(b);}
     aviso.hidden=false;tAviso=setTimeout(function(){aviso.hidden=true;},ms||2500);
   };
-  var foot=document.createElement('a');foot.className='familia';foot.textContent='🔒 Acceso familia';
+  var foot=document.createElement('a');foot.className='familia';foot.textContent='🔒 Intranet';
   $('footer').appendChild(foot);
   foot.onclick=function(){
     sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
