@@ -184,6 +184,8 @@ li.agotado::before{opacity:.35}
   document.addEventListener('visibilitychange',alVolver);
   window.addEventListener('focus',alVolver);
   window.addEventListener('pageshow',function(e){if(e.persisted)alVolver();});
+  // Con la pantalla prendida y la web a la vista (por ejemplo, una tablet en el mostrador), se vuelve a leer cada minuto.
+  setInterval(function(){if(document.visibilityState==='visible')cargar();},60000);
 })();
 </script>
 </body>
