@@ -91,20 +91,30 @@ body.vende ul.flavors li{cursor:pointer;-webkit-user-select:none;user-select:non
 body.vende ul.flavors li.agotado{cursor:default}
 ul.flavors li .mas{flex:none;background:var(--ink);color:#fff;border-radius:999px;padding:0 9px;font-size:15px;font-weight:700;line-height:1.5}
 body.vende ul.flavors li.elegido .nombre{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:var(--red)}
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-weight:700;font-size:20px;box-shadow:0 -4px 0 rgba(0,0,0,.15)}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:#fff;padding:8px 14px calc(8px + env(safe-area-inset-bottom));font-weight:700;font-size:20px;box-shadow:0 -4px 0 rgba(0,0,0,.15)}
+.barra .fila{display:flex;align-items:center;gap:10px}
+.barra .cuenta{display:flex;align-items:center;gap:8px}
+.barra .marc{width:58px;height:40px;flex:none}
+.barra .tot{color:var(--yellow);font-size:24px;margin-left:4px}
+.barra .paga{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;font-size:16px}
+.barra .paga .lbl{color:#bbb;font-weight:600}
+.barra .paga button{font:inherit;font-size:16px;background:transparent;color:#fff;border:2px solid #666;border-radius:10px;padding:2px 10px;cursor:pointer}
+.barra .paga button.si{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.barra .vuelto{margin-left:auto;font-size:18px}
+.barra .vuelto b{color:var(--yellow);font-size:22px}
 .barra[hidden]{display:none}
 .barra .cuenta{flex:1;white-space:nowrap}
 .barra button{font:inherit;font-size:18px;border:3px solid #fff;border-radius:14px;padding:8px 14px;color:#fff;cursor:pointer}
 .barra .efe{background:#1F9D55}
 .barra .yape{background:#742284}
 .barra button:disabled{opacity:.5;cursor:wait}
-body.vende.con-barra{padding-bottom:76px}
-.aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:8px 16px;font-weight:700;font-size:18px;display:flex;gap:14px;align-items:center;max-width:92vw}
+body.vende.con-barra{padding-bottom:120px}
+.aviso{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:30;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:8px 16px;font-weight:700;font-size:18px;display:flex;gap:14px;align-items:center;max-width:92vw}
 .aviso[hidden]{display:none}
 .aviso button{font:inherit;font-size:16px;background:var(--yellow);border:2px solid var(--ink);border-radius:10px;padding:2px 10px;cursor:pointer}
 footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;color:#3f5f73;text-decoration:none;cursor:pointer}
 .tc .hola[hidden],footer .familia[hidden]{display:none}
-@media (max-width:560px){.tc .hola{position:static;transform:none;display:block;text-align:center;margin-bottom:2px}.barra{flex-wrap:wrap}.barra .cuenta{flex-basis:100%}.barra button{flex:1}}
+@media (max-width:560px){.aviso{bottom:275px}body.vende.con-barra{padding-bottom:200px}.tc .hola{position:static;transform:none;display:block;text-align:center;margin-bottom:2px}.barra .fila{flex-wrap:wrap}.barra .cuenta{flex-basis:100%}.barra .fila button{flex:1}}
 </style>
 </head>
 <body>
@@ -243,7 +253,7 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
   if(!window.supabase)return;
   var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});
   var api=function(fn,args){return sb.schema('api').rpc(fn,args||{}).then(function(r){if(r.error)throw r.error;return r.data;});};
-  var yo=null,stock={},sel={},grabando=false;
+  var yo=null,stock={},sel={},grabando=false,pagaCon=0;
   var soles=function(n){return 'S/ '+Number(n).toFixed(2);};
   var rnd=function(n){var a='abcdefghijklmnopqrstuvwxyz0123456789',s='',b=new Uint8Array(n);crypto.getRandomValues(b);for(var i=0;i<n;i++)s+=a[b[i]%36];return s;};
   var $=function(q){return document.querySelector(q);};
@@ -251,7 +261,8 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
   // Piezas de la pantalla
   var hola=document.createElement('span');hola.className='hola';hola.hidden=true;$('.tc').appendChild(hola);
   var barra=document.createElement('div');barra.className='barra';barra.hidden=true;
-  barra.innerHTML='<span class="cuenta"></span><button class="efe" type="button">💵 Grabar efectivo</button><button class="yape" type="button">📱 Grabar Yape</button>';
+  var MARC='<svg class="marc" viewBox="0 0 44 30" aria-hidden="true">'+['#f7a8c4','#FFE14D','#8FE3B5','#C9B6F2'].map(function(c,i){var x=2+i*10;return '<path d="M'+(x+3)+' 2h2l-1 3z" fill="#fff"/><rect x="'+x+'" y="5" width="8" height="23" rx="3" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>';}).join('')+'</svg>';
+  barra.innerHTML='<div class="fila"><span class="cuenta"></span><button class="efe" type="button">💵 Grabar efectivo</button><button class="yape" type="button">📱 Grabar Yape</button></div><div class="paga"><span class="lbl">Paga con</span><span class="billetes"></span><span class="vuelto"></span></div>';
   document.body.appendChild(barra);
   var aviso=document.createElement('div');aviso.className='aviso';aviso.hidden=true;document.body.appendChild(aviso);
   var tAviso=0;
@@ -278,7 +289,13 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
     });
     Object.keys(sel).forEach(function(k){if(stock[k]){n+=sel[k];tot+=sel[k]*stock[k].p;}});
     barra.hidden=!n;document.body.classList.toggle('con-barra',!!n);
-    barra.querySelector('.cuenta').textContent='🛒 '+n+' · '+soles(tot);
+    barra.querySelector('.cuenta').innerHTML=MARC+'<span class="n">'+n+'</span><span class="tot">'+soles(tot)+'</span>';
+    // Vuelto: monedas de S/ 5 y billetes de 10, 20 y 50; el de 100 solo en compras de más de S/ 50; el de 200, nunca.
+    var opc=[5,10,20,50,100].filter(function(b){return b>tot&&(b<100||tot>50);});
+    if(pagaCon&&opc.indexOf(pagaCon)<0)pagaCon=0;
+    var bs=barra.querySelector('.billetes');bs.textContent='';
+    [0].concat(opc).forEach(function(b){var x=document.createElement('button');x.type='button';x.textContent=b?'S/ '+b:'Exacto';x.className=b===pagaCon?'si':'';x.onclick=function(){pagaCon=b;pintar();};bs.appendChild(x);});
+    barra.querySelector('.vuelto').innerHTML=pagaCon?'Vuelto <b>'+soles(pagaCon-tot)+'</b>':'';
   };
   // Después de cada lectura de la carta: saca lo que ya no se puede vender y vuelve a poner los +N.
   window.galaVentaRepintar=function(){
@@ -318,10 +335,11 @@ footer .familia{display:block;margin-top:8px;font-size:14px;font-weight:500;colo
     var data={id:id,date:new Date(ahora).toLocaleDateString('en-CA',{timeZone:'America/Lima'}),t:ahora,
       hora:new Date(ahora).toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'}),
       items:items,total:total,costo:items.reduce(function(a,i){return a+i.k*i.q;},0),metodo:metodo};
+    var vuelto=0;if(metodo==='efectivo'&&pagaCon>total){data.pago=pagaCon;vuelto=pagaCon-total;}
     grabando=true;barra.querySelectorAll('button').forEach(function(b){b.disabled=true;});
     sync('sale',data).then(function(){
-      sel={};pintar();refrescar();
-      avisar('✓ Venta anotada · '+soles(total)+' · '+yo.display_name,function(){
+      sel={};pagaCon=0;pintar();refrescar();
+      avisar('✓ Venta anotada · '+soles(total)+(vuelto?' · vuelto '+soles(vuelto):'')+' · '+yo.display_name,function(){
         sync('void_sale',{id:id}).then(function(){avisar('Venta borrada');refrescar();}).catch(function(e){avisar('No se pudo borrar: '+e.message,null,5000);});
       },10000);
     }).catch(function(e){avisar('No se grabó: '+(e.message||e),null,6000);})
